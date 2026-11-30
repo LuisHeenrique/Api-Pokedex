@@ -159,7 +159,7 @@ A collection completa de requisições está salva na pasta `bruno/` deste repos
 
 ## Vídeo de demonstração — AS
 
-🎬 **Link do Vídeo:** [Adicione aqui a URL pública do seu vídeo novo da AS (YouTube / Google Drive)]
+🎬 **Link do Vídeo:** [https://youtu.be/COXVcUrBQGU]
 
 > **Conteúdo demonstrado no vídeo:**
 > 1. Apresentação do tema e do repositório público no GitHub;
