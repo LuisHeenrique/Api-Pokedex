@@ -1,0 +1,27 @@
+info:
+  name: 03 - Criar Pokémon
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:5050/api/pokemon
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Lucario",
+        "tipoPrimario": "Lutador",
+        "tipoSecundario": "Aço",
+        "pontosDeVida": 70,
+        "descricao": "Um Pokémon que detecta e manipula energia Aura.",
+        "imagemUrl": null
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

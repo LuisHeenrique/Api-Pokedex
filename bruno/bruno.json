@@ -1,4 +1,9 @@
 {
   "version": "1",
-  "name": "Pokedex API"
+  "name": "Pokedex API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
 }

@@ -1,0 +1,27 @@
+info:
+  name: 04 - Atualizar Pokémon
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: http://localhost:5050/api/pokemon/14
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Lucario",
+        "tipoPrimario": "Lutador",
+        "tipoSecundario": "Aço",
+        "pontosDeVida": 90,
+        "descricao": "Um Pokémon que detecta e manipula energia Aura.",
+        "imagemUrl": null
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,27 @@
+info:
+  name: 08 - Criar Segundo Registro (Persistência)
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: http://localhost:5050/api/pokemon
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Dragonite",
+        "tipoPrimario": "Dragão",
+        "tipoSecundario": "Voador",
+        "pontosDeVida": 91,
+        "descricao": "Um Pokémon dragão bondoso que resgata pessoas no mar.",
+        "imagemUrl": null
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

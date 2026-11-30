@@ -1,0 +1,16 @@
+info:
+  name: 09 - Consultar após Reinício
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: http://localhost:5050/api/pokemon/15
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
