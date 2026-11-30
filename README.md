@@ -1,83 +1,133 @@
-# Pokédex API — AP2
+# Pokédex API — Avaliação Semestral (AS)
 
-API REST desenvolvida em **ASP.NET Core Minimal API com .NET 10**, persistência em banco **SQLite via Entity Framework Core** e frontend integrado servido pela própria API.
+API REST desenvolvida em **ASP.NET Core Minimal API com .NET 10**, persistência em banco de dados **SQLite via Entity Framework Core**, tipos organizados por responsabilidade (**Models**, **Dtos**, **Data**) e interface frontend integrada servida pela própria API.
 
 ---
 
-## Tecnologias
+## Tema e Objetivo
 
-| Camada | Tecnologia |
+- **Tema:** Pokédex — gerenciamento de dados de Pokémon (nome, tipos, pontos de vida, descrição e imagem).
+- **Objetivo da AS:** Consolidar o projeto construído ao longo das avaliações parciais (AP1 e AP2), aplicando a organização de código ensinada em aula:
+  - Separação de tipos em arquivos individuais por responsabilidade (`Models`, `Dtos`, `Data`);
+  - Coerência nos *namespaces* e diretivas `using`;
+  - Limpeza do `Program.cs`, mantendo apenas a inicialização, injeção de dependências, middlewares e endpoints da API;
+  - CRUD persistente completo no SQLite via EF Core com respostas HTTP semânticas (`200`, `201`, `204`, `400`, `404`);
+  - Demonstração da integridade e persistência dos dados após reinicialização da aplicação;
+  - Preservação da interface web frontend anterior e do tratamento de validações.
+
+---
+
+## Tecnologias e Requisitos
+
+| Componente | Tecnologia |
 |---|---|
 | Backend | ASP.NET Core Minimal API (.NET 10) |
-| ORM / Banco | Entity Framework Core 10 + SQLite |
-| Frontend | HTML5 + CSS3 + JavaScript (Vanilla) |
+| ORM / Banco | Entity Framework Core 10.0.12 + SQLite |
+| Frontend | HTML5 + CSS3 + JavaScript (Vanilla estático) |
 | Testes de API | Bruno Collection |
 
----
-
-## Requisitos
-
+### Pré-requisitos
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Bruno](https://www.usebruno.com/) (para testar a Collection)
+- [Bruno](https://www.usebruno.com/) (para executar os testes da API)
 
-Não são necessários Docker, Node.js, npm ou banco de dados externo.
+*Não é necessário instalar bancos externos, Node.js, Docker ou npm.*
 
 ---
 
-## Como executar
+## Preparação e Execução
 
-### 1. Clonar o repositório
+### 1. Preparação do Banco de Dados (SQLite)
 
-```bash
-git clone <URL_DO_REPOSITORIO>
-cd PokedexApi/PokedexApi
-```
+O projeto utiliza **Migrations versionadas do Entity Framework Core**.
 
-### 2. Preparar o banco de dados
+Ao inicializar a aplicação, o método `db.Database.Migrate()` presente no `Program.cs` aplica automaticamente todas as migrações pendentes e cria o arquivo de banco local `pokedex.db` com o *seed* de 10 Pokémon iniciais.
 
-As migrations já estão versionadas no repositório. Ao iniciar a aplicação, elas são aplicadas **automaticamente** (via `db.Database.Migrate()` no `Program.cs`). Não é necessário nenhum comando manual para criar o banco.
-
-Se preferir aplicar as migrations manualmente antes de executar:
-
+Se desejar aplicar ou atualizar as migrações manualmente antes da execução:
 ```bash
 dotnet ef database update
 ```
 
-> O arquivo `pokedex.db` (SQLite) é criado na pasta do projeto na primeira execução e está no `.gitignore` — não é versionado.
+> **Atenção:** O arquivo de banco `pokedex.db` é gerado localmente e está no `.gitignore` (não é versionado).
 
-### 3. Iniciar a API
+### 2. Executando a API
 
+Dentro da pasta do projeto, execute o comando:
 ```bash
 dotnet run --urls http://localhost:5050
 ```
 
-A API ficará disponível em **`http://localhost:5050`**.
+A API estará acessível em **`http://localhost:5050`**.
 
----
+### 3. Acessando a Interface (Frontend)
 
-## Como abrir a interface (Frontend)
-
-Com a API rodando, abra no navegador:
-
+Com a API em execução, basta abrir seu navegador em:
 ```
 http://localhost:5050
 ```
-
-O frontend é servido diretamente pela API a partir da pasta `wwwroot` (arquivos estáticos via `UseDefaultFiles` + `UseStaticFiles`). **Não é necessário nenhum servidor separado.**
+O frontend é servido automaticamente a partir da pasta `wwwroot/` pelos middlewares `app.UseDefaultFiles()` e `app.UseStaticFiles()`.
 
 ---
 
-## Rotas da API
+## Árvore de Pastas e Responsabilidades
 
-| Método | Rota | Corpo | Resposta de sucesso | Resposta de erro |
-|---|---|---|---|---|
-| `GET` | `/api/pokemon` | — | `200 OK` + lista JSON | — |
-| `GET` | `/api/pokemon/{id}` | — | `200 OK` + Pokémon | `404 Not Found` |
-| `POST` | `/api/pokemon` | JSON | `201 Created` + Pokémon criado | `400 Bad Request` |
-| `PUT` | `/api/pokemon/{id}` | JSON | `200 OK` + Pokémon atualizado | `404 Not Found` / `400 Bad Request` |
-| `DELETE` | `/api/pokemon/{id}` | — | `204 No Content` | `404 Not Found` |
+```
+PokedexApi/
+├── Data/
+│   └── ApiDbContext.cs          # Contexto do EF Core, mapeamento do DbSet<Pokemon> e seed inicial
+├── Dtos/
+│   ├── PokemonDto.cs            # Objeto de transferência de saída (inclui Id e dados completos)
+│   └── PokemonInputDto.cs       # Objeto de entrada (record) usado no corpo de criação e edição (sem Id)
+├── Models/
+│   └── Pokemon.cs               # Entidade principal do domínio com propriedades persistidas no SQLite
+├── Migrations/                  # Migrações versionadas do Entity Framework Core
+│   ├── 20261026225835_BancoInicial.cs
+│   ├── 20261027214441_CorrigirImagensPokemons.cs
+│   └── ApiDbContextModelSnapshot.cs
+├── bruno/                       # Coleção de testes organizados para o Bruno
+│   ├── environments/
+│   │   └── Local.bru            # Variável de ambiente (baseUrl = http://localhost:5050)
+│   ├── 00-status-api/           # GET / - Status e mensagem de boas-vindas
+│   ├── 01-listar-pokemon/       # GET /api/pokemon - Lista todos os registros (200)
+│   ├── 02-buscar-pokemon-por-id/# GET /api/pokemon/{id} - Busca por identificador (200)
+│   ├── 03-criar-pokemon/        # POST /api/pokemon - Cadastro de novo registro (201)
+│   ├── 03b-buscar-pokemon-criado/# GET /api/pokemon/{id-criado} - Consulta o registro criado (200)
+│   ├── 04-atualizar-pokemon/    # PUT /api/pokemon/{id-criado} - Atualização de campos (200)
+│   ├── 04b-confirmar-atualizacao/# GET /api/pokemon/{id-criado} - Confirmação da atualização (200)
+│   ├── 05-excluir-pokemon/      # DELETE /api/pokemon/{id-criado} - Exclusão sem conteúdo (204)
+│   ├── 06-buscar-pokemon-excluido/# GET /api/pokemon/{id-criado} - Verifica 404 após exclusão
+│   ├── 07-buscar-pokemon-inexistente/# GET /api/pokemon/999 - Verifica 404 para ID inexistente
+│   ├── 08-criar-segundo-registro-persistencia/# POST /api/pokemon - Cria segundo registro (201)
+│   └── 09-consultar-apos-reinicio/# GET /api/pokemon/{id} - Confirma persistência pós-restart (200)
+├── wwwroot/                     # Frontend estático
+│   ├── index.html               # Estrutura visual da Pokédex
+│   ├── app.js                   # Integração JavaScript com os endpoints da API
+│   └── style.css                # Estilização da Pokédex
+├── appsettings.json             # Configuração da Connection String do SQLite (pokedex.db)
+├── appsettings.Development.json
+├── PokedexApi.csproj            # Configuração do projeto .NET 10 e pacotes EF Core
+├── Program.cs                   # Inicialização, injeção de dependências, middlewares e rotas
+└── .gitignore                   # Exclusão de bin/, obj/, *.db e arquivos temporários
+```
 
-### Exemplo de corpo JSON (POST / PUT)
+---
+
+## Tabela de Rotas da API
+
+| Método | Rota | Corpo (Body) | Sucesso | Erro | Descrição |
+|---|---|---|---|---|---|
+| `GET` | `/` | — | `200 OK` | — | Mensagem de status da API ou página frontend |
+| `GET` | `/api` | — | `200 OK` | — | Status JSON confirmando disponibilidade |
+| `GET` | `/api/pokemon` | — | `200 OK` | — | Listagem de todos os Pokémon cadastrados |
+| `GET` | `/api/pokemon/{id}` | — | `200 OK` | `404 Not Found` | Busca um Pokémon específico por ID |
+| `POST` | `/api/pokemon` | JSON (`PokemonInputDto`) | `201 Created` | `400 Bad Request` | Cadastra um novo Pokémon no SQLite |
+| `PUT` | `/api/pokemon/{id}` | JSON (`PokemonInputDto`) | `200 OK` | `400 / 404` | Atualiza os dados de um Pokémon existente |
+| `DELETE` | `/api/pokemon/{id}` | — | `204 NoContent` | `404 Not Found` | Exclui permanentemente o registro |
+
+---
+
+## Exemplos de JSON
+
+### Criação / Atualização (`POST` e `PUT`)
 
 ```json
 {
@@ -86,77 +136,38 @@ O frontend é servido diretamente pela API a partir da pasta `wwwroot` (arquivos
   "tipoSecundario": "Aço",
   "pontosDeVida": 70,
   "descricao": "Um Pokémon que detecta e manipula energia Aura.",
-  "imagemUrl": https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png?utm_source=chatgpt.com
+  "imagemUrl": null
 }
 ```
 
-> O campo `imagemUrl` é opcional. Se omitido ou nulo, o sistema usa automaticamente a arte oficial da PokéAPI pelo ID do registro.
+> **Nota:** O campo `imagemUrl` é opcional. Se não for informado ou for enviado como `null`, a API atribui dinamicamente a arte oficial da PokéAPI correspondente ao ID do registro.
 
 ---
 
-## Collection de testes (Bruno)
+## Testes no Bruno (Collection)
 
-A collection está na pasta `bruno/` do projeto. Para utilizá-la:
+A collection completa de requisições está salva na pasta `bruno/` deste repositório.
 
-1. Abra o Bruno
-2. Clique em **Open Collection** e selecione a pasta `bruno/`
-3. Selecione o ambiente **Local** (já configurado com `baseUrl = http://localhost:5050`)
-4. Execute as requisições na ordem numérica:
-   - `00` — Status da API (`GET /api`)
-   - `01` — Listar Pokémons (`GET /api/pokemon`)
-   - `02` — Buscar por ID (`GET /api/pokemon/{id}`)
-   - `03` — Criar Pokémon (`POST /api/pokemon`) → espera `201`
-   - `04` — Atualizar Pokémon (`PUT /api/pokemon/{id}`) → espera `200`
-   - `05` — Excluir Pokémon (`DELETE /api/pokemon/{id}`) → espera `204`
-   - `06` — Buscar ID excluído (`GET /api/pokemon/{id}`) → espera `404`
-   - `07` — Buscar ID inexistente (`GET /api/pokemon/9999`) → espera `404`
+### Como utilizar:
+1. Abra o aplicativo **Bruno**.
+2. Clique em **Open Collection** e selecione a pasta `bruno/` deste projeto.
+3. No canto superior direito, selecione o ambiente **Local** (que define `baseUrl = http://localhost:5050`).
+4. Execute as requisições na ordem numérica indicada.
+5. Para os testes com o ID retornado, utilize o identificador gerado na resposta do `POST`.
 
 ---
 
-## Persistência dos dados
+## Vídeo de demonstração — AS
 
-- Os dados são gravados permanentemente no banco SQLite `pokedex.db`.
-- Ao **reiniciar** a aplicação, todos os registros não excluídos permanecem disponíveis.
-- 10 Pokémons iniciais são inseridos via **seed** na migration `BancoInicial` (caso o banco seja recriado do zero).
+🎬 **Link do Vídeo:** [Adicione aqui a URL pública do seu vídeo novo da AS (YouTube / Google Drive)]
 
----
+> **Conteúdo demonstrado no vídeo:**
+> 1. Apresentação do tema e do repositório público no GitHub;
+> 2. Apresentação da árvore de pastas e explicação das responsabilidades (`Models`, `Dtos`, `Data`);
+> 3. Demonstração dos *namespaces*, diretivas `using` e explicação de como o `Program.cs` localiza os tipos;
+> 4. Compilação com `dotnet build` e inicialização da API com aplicação automática do banco SQLite;
+> 5. Execução do fluxo de testes completo no Bruno (`GET`, `POST 201`, `GET 200`, `PUT 200`, `DELETE 204`, `GET 404`);
+> 6. Demonstração da persistência criando um segundo registro, finalizando a API, reiniciando o serviço e consultando novamente o mesmo ID com retorno `200 OK`;
+> 7. Apresentação da Collection salva no repositório e do README com as instruções.
 
-## Estrutura do projeto
-
-```
-PokedexApi/
-├── Migrations/                  # Migrations do EF Core versionadas
-│   ├── 20261026225835_BancoInicial.cs
-│   └── ApiDbContextModelSnapshot.cs
-├── wwwroot/                     # Frontend (servido como arquivos estáticos)
-│   ├── index.html
-│   ├── app.js
-│   └── style.css
-├── bruno/                       # Collection de testes da API
-│   ├── 00-status-api/
-│   ├── 01-listar-pokemon/
-│   ├── 02-buscar-pokemon-por-id/
-│   ├── 03-criar-pokemon/
-│   ├── 04-atualizar-pokemon/
-│   ├── 05-excluir-pokemon/
-│   ├── 06-buscar-pokemon-excluido/
-│   ├── 07-buscar-pokemon-inexistente/
-│   └── environments/
-├── Program.cs                   # Toda a lógica: Model, DbContext, endpoints
-├── PokedexApi.csproj
-├── appsettings.json             # Connection string do SQLite
-└── .gitignore                   # Exclui bin/, obj/, *.db
-```
-
----
-
-## Vídeo de demonstração — AP2
-
-> 🎬 **[https://youtu.be/RWMZAmVj7KA]**
-
-O vídeo demonstra:
-- Apresentação do tema e organização do projeto (backend, frontend, collection)
-- Aplicação iniciando com migrations automáticas
-- Testes CRUD no Bruno/Postman com códigos de resposta (`201`, `200`, `204`, `404`)
-- Uso do frontend para cadastrar, editar, listar e excluir Pokémons reais
-- Confirmação da persistência após reiniciar a API
+*(Para referência, o vídeo anterior da AP2 pode ser consultado em: https://youtu.be/RWMZAmVj7KA)*
